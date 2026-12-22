@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المجموعة C | بوابة الويب</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-grad: linear-gradient(135deg, #e0f2fe 0%, #eff6ff 45%, #dbeafe 100%);
+      --glass-bg: rgba(255, 255, 255, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.92);
+      --glass-shadow: 0 12px 32px rgba(29, 78, 216, 0.14);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --primary: #1d4ed8;
+      --primary-grad: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+      --cyan: #0284c7;
+      --green: #15803d;
+      --green-grad: linear-gradient(180deg, #22c55e 0%, #16a34a 100%);
+      --red: #b91c1c;
+      --red-grad: linear-gradient(180deg, #ef4444 0%, #dc2626 100%);
+      --orange: #b45309;
+      --orange-grad: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      --purple-grad: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
+    }
+
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-grad);
+      color: var(--text-main);
+      overflow-x: hidden;
+    }
+
+    /* Ambient floating orbs */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(70px);
+      z-index: -1;
+      opacity: 0.55;
+      pointer-events: none;
+    }
+    .orb-1 { width: 320px; height: 320px; background: #93c5fd; top: -80px; right: -60px; }
+    .orb-2 { width: 280px; height: 280px; background: #7dd3fc; bottom: -60px; left: -60px; }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 12px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid var(--glass-border);
+      border-radius: 24px;
+      box-shadow: var(--glass-shadow);
+      padding: 14px;
+    }
+
+    /* Splash Overlay */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: linear-gradient(135deg, #e0f2fe 0%, #eff6ff 50%, #dbeafe 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+    #splash-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash-card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.96), rgba(219,234,254,0.88));
+      border: 2px solid #fff;
+      border-radius: 34px;
+      padding: 32px 36px;
+      box-shadow: 0 24px 48px rgba(29, 78, 216, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+    }
+    .splash-logo {
+      width: 96px;
+      height: 96px;
+      border-radius: 26px;
+      background: linear-gradient(135deg, #0f294a, #1e3a8a);
+      border: 2px solid #fff;
+      box-shadow: 0 12px 24px rgba(30, 58, 138, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 38px;
+      font-weight: 900;
+    }
+    .splash-bar {
+      width: 160px;
+      height: 6px;
+      background: rgba(203, 213, 225, 0.7);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .splash-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: #2563eb;
+      border-radius: 99px;
+      animation: fillBar 1.8s linear forwards;
+    }
+    @keyframes fillBar { to { width: 100%; } }
+
+    /* Top Nav */
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(237,244,255,0.85));
+      border: 1.2px solid #fff;
+      box-shadow: 0 8px 20px rgba(29, 78, 216, 0.14);
+      overflow-x: auto;
+    }
+    .nav-btn {
+      flex: 1;
+      min-width: 70px;
+      border: none;
+      background: transparent;
+      color: #475569;
+      padding: 9px 10px;
+      border-radius: 16px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: 0.2s;
+      white-space: nowrap;
+    }
+    .nav-btn.active {
+      background: var(--primary-grad);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.35);
+      font-weight: 800;
+    }
+
+    /* Ticker */
+    .ticker-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 26px;
+    }
+    .ticker-badge {
+      background: linear-gradient(180deg, #ecfdf5, #d1fae5);
+      color: #15803d;
+      border: 1px solid #fff;
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .ticker-text {
+      flex: 1;
+      overflow: hidden;
+      white-space: nowrap;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      border: 1.2px solid rgba(255,255,255,0.85);
+      border-radius: 99px;
+      padding: 8px 16px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #fff;
+      background: var(--primary-grad);
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.28);
+      transition: transform 0.15s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-danger { background: var(--red-grad); box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25); }
+    .btn-light { background: #fff; color: var(--text-main); border: 1px solid #cbd5e1; box-shadow: none; }
+    .btn-sm { padding: 5px 12px; font-size: 12px; }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 16px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-size: 14px;
+      color: var(--text-main);
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
+
+    /* Stat Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .stat-card {
+      border-radius: 18px;
+      padding: 12px 6px;
+      text-align: center;
+      color: #fff;
+      cursor: pointer;
+      border: 1.5px solid rgba(255,255,255,0.75);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.14);
+      transition: transform 0.15s;
+    }
+    .stat-card.selected { border: 2.5px solid #fff; transform: translateY(-2px); }
+    .stat-num { font-size: 22px; font-weight: 900; line-height: 1.1; }
+    .stat-lbl { font-size: 12px; font-weight: 700; opacity: 0.95; }
+
+    /* List Items */
+    .person-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(180deg, #fff, #f1f6ff);
+      border: 1px solid #fff;
+      border-radius: 18px;
+      padding: 10px 12px;
+      box-shadow: 0 4px 10px rgba(29, 78, 216, 0.08);
+      margin-top: 8px;
+    }
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--primary-grad);
+      color: #fff;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1.5px solid #fff;
+    }
+    .pill {
+      padding: 5px 12px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #475569;
+    }
+    .pill.present { background: var(--green-grad); color: #fff; border-color: #fff; }
+    .pill.absent { background: var(--red-grad); color: #fff; border-color: #fff; }
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 800;
+      background: #dbeafe;
+      color: var(--cyan);
+    }
+
+    .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .hidden { display: none !important; }
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .login-box { max-width: 400px; width: 100%; display: flex; flex-direction: column; gap: 12px; text-align: center; }
+    .alert-banner {
+      background: rgba(254, 243, 199, 0.94);
+      border: 1px solid #fcd34d;
+      color: #92400e;
+      border-radius: 20px;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .zone-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 10px 12px;
+      margin-top: 8px;
+    }
+    .zone-box.missing { background: #fef2f2; border-color: #fecaca; }
+
+    @media (max-width: 600px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <!-- Splash Screen (2s) -->
+  <div id="splash-screen">
+    <div class="splash-card">
+      <div class="splash-logo">C</div>
+      <div style="font-size:20px;font-weight:900;">GROUP C · المجموعة C</div>
+      <div style="font-size:13px;font-weight:700;color:#0284c7;">مرحباً بكم</div>
+      <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- Login Screen -->
+  <div id="login-screen" class="login-wrap hidden">
+    <div class="glass-card login-box">
+      <div class="splash-logo" style="margin:0 auto;width:72px;height:72px;font-size:28px;">C</div>
+      <h2 style="margin:0;font-weight:900;">بوابة المجموعة C</h2>
+      <p style="margin:0;font-size:13px;color:#475569;">متزامن مباشرة مع تطبيق الأندرويد (Firebase)</p>
+      <input type="email" id="login-email" placeholder="البريد الإلكتروني" />
+      <input type="password" id="login-pass" placeholder="كلمة المرور" />
+      <div id="login-error" style="color:#b91c1c;font-size:13px;font-weight:700;"></div>
+      <button class="btn" onclick="handleLogin()" style="width:100%;padding:12px;">تسجيل الدخول</button>
+      <button class="btn btn-light" onclick="enterGuestMode()" style="width:100%;">الدخول كزائر (للاطلاع فقط)</button>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <div id="main-app" class="container hidden">
+    <div class="top-nav">
+      <button class="nav-btn active" data-tab="att" onclick="switchTab('att')">📋<span>الحضور</span></button>
+      <button class="nav-btn" data-tab="zones" onclick="switchTab('zones')">📍<span>أماكن التعيين</span></button>
+      <button class="nav-btn" data-tab="eds" onclick="switchTab('eds')">🛡️<span>EDS (T1)</span></button>
+      <button class="nav-btn" data-tab="standing" onclick="switchTab('standing')">🕒<span>الوقوف T1</span></button>
+      <button class="nav-btn" data-tab="duty" onclick="switchTab('duty')">⏱️<span>المداومة</span></button>
+      <button class="nav-btn" data-tab="leaves" onclick="switchTab('leaves')">📄<span>الرخص</span></button>
+      <button class="nav-btn" onclick="handleLogout()" style="color:#dc2626;">🚪<span>خروج</span></button>
+    </div>
+
+    <div class="glass-card ticker-bar">
+      <span class="ticker-badge">📢 أخبار</span>
+      <div class="ticker-text" id="news-text">جارٍ تحميل الأخبار...</div>
+      <button class="btn btn-sm admin-only hidden" onclick="editNews()">تعديل</button>
+    </div>
+
+    <div id="duty-banner" class="alert-banner hidden"></div>
+
+    <div id="tab-content"></div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBzk9TfDpMRhAHS6XUnzmeeDcZv0QJiC_I",
+      authDomain: "group-c-cc519.firebaseapp.com",
+      databaseURL: "https://group-c-cc519-default-rtdb.firebaseio.com",
+      projectId: "group-c-cc519",
+      storageBucket: "group-c-cc519.appspot.com",
+      messagingSenderId: "",
+      appId: ""
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.database();
+
+    const LOC_ZONES = {
+      "T1": ["PIF", "PIF ARR", "PIF DEP", "EDS", "S/B"],
+      "T2": ["PIF", "PIF ARR", "PIF DEP", "S/B"],
+      "T3": ["PIF", "PIF ARR", "PIF DEP", "S/B"]
+    };
+
+    let currentTab = "att";
+    let statFilter = "all";
+    let isAdmin = false;
+    let isGuest = false;
+    let selectedDate = new Date().toISOString().slice(0, 10);
+    let appState = {
+      people: [], att: {}, dailyAssign: {}, duty: [],
+      edsDayDuty: [], edsNightDuty: [], sick: [], leave: [], exc: [],
+      news: "", shiftAnchor: "2026-01-01"
+    };
+
+    // Hide splash after 2 seconds
+    setTimeout(() => {
+      document.getElementById("splash-screen").classList.add("hidden");
+    }, 2000);
+
+    auth.onAuthStateChanged(user => {
+      if (user) {
+        isGuest = false;
+        isAdmin = true; // يتم تأكيده أيضاً من قاعدة بيانات المستخدمين
+        db.ref("appUsers").once("value").then(snap => {
+          const email = (user.email || "").toLowerCase();
+          if (snap.exists()) {
+            let foundRole = "admin";
+            snap.forEach(c => {
+              const v = c.val();
+              if (v && (v.email || "").toLowerCase() === email) foundRole = v.role || "viewer";
+            });
+            isAdmin = (foundRole === "admin" || foundRole === "superadmin");
+          }
+          showMainApp();
+        }).catch(() => showMainApp());
+      } else if (!isGuest) {
+        document.getElementById("login-screen").classList.remove("hidden");
+        document.getElementById("main-app").classList.add("hidden");
+      }
+    });
+
+    function handleLogin() {
+      const email = document.getElementById("login-email").value.trim();
+      const pass = document.getElementById("login-pass").value;
+      const errEl = document.getElementById("login-error");
+      errEl.textContent = "";
+      auth.signInWithEmailAndPassword(email, pass)
+        .catch(e => { errEl.textContent = "خطأ في تسجيل الدخول: " + e.message; });
+    }
+
+    function enterGuestMode() {
+      isGuest = true;
+      isAdmin = false;
+      showMainApp();
+    }
+
+    function handleLogout() {
+      isGuest = false;
+      isAdmin = false;
+      auth.signOut();
+      document.getElementById("main-app").classList.add("hidden");
+      document.getElementById("login-screen").classList.remove("hidden");
+    }
+
+    function showMainApp() {
+      document.getElementById("login-screen").classList.add("hidden");
+      document.getElementById("main-app").classList.remove("hidden");
+      document.querySelectorAll(".admin-only").forEach(el => {
+        el.classList.toggle("hidden", !isAdmin);
+      });
+      attachDataListener();
+    }
+
+    function attachDataListener() {
+      db.ref("appState").on("value", snap => {
+        const val = snap.val() || {};
+        appState = {
+          people: Array.isArray(val.people) ? val.people : Object.values(val.people || {}),
+          att: val.att || {},
+          dailyAssign: val.dailyAssign || {},
+          duty: Array.isArray(val.duty) ? val.duty : Object.values(val.duty || {}),
+          edsDayDuty: Array.isArray(val.edsDayDuty) ? val.edsDayDuty : Object.values(val.edsDayDuty || {}),
+          edsNightDuty: Array.isArray(val.edsNightDuty) ? val.edsNightDuty : Object.values(val.edsNightDuty || {}),
+          sick: Array.isArray(val.sick) ? val.sick : Object.values(val.sick || {}),
+          leave: Array.isArray(val.leave) ? val.leave : Object.values(val.leave || {}),
+          exc: Array.isArray(val.exc) ? val.exc : Object.values(val.exc || {}),
+          news: val.news || "لا توجد إعلانات جديدة حالياً",
+          shiftAnchor: val.shiftAnchor || "2026-01-01"
+        };
+        document.getElementById("news-text").textContent = appState.news;
+        renderDutyBanner();
+        renderTab();
+      });
+    }
+
+    function statusForDate(pid, dateStr) {
+      if (appState.sick.some(r => r.pid == pid && dateStr >= r.from && dateStr <= r.to)) return "sick";
+      if (appState.leave.some(r => r.pid == pid && dateStr >= r.from && dateStr <= r.to)) return "leave";
+      if (appState.exc.some(r => r.pid == pid && dateStr >= r.from && dateStr <= r.to)) return "exc";
+      return null;
+    }
+
+    function getAssign(pid) {
+      return ((appState.dailyAssign[selectedDate] || {})[String(pid)]) || { loc: "", sub: "" };
+    }
+
+    function getShiftInfo(dateStr, anchorStr) {
+      const d1 = new Date(dateStr + "T00:00:00");
+      const d0 = new Date((anchorStr || "2026-01-01") + "T00:00:00");
+      const diff = Math.round((d1 - d0) / 86400000);
+      const mod = ((diff % 4) + 4) % 4;
+      if (mod === 0) return { label: "حصة نهارية", icon: "☀️", isWork: true };
+      if (mod === 1) return { label: "حصة ليلية", icon: "🌙", isWork: true };
+      return { label: "راحة", icon: "🏖️", isWork: false };
+    }
+
+    function renderDutyBanner() {
+      const today = new Date().toISOString().slice(0, 10);
+      const tmr = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+      const td = appState.duty.filter(d => d.date === today);
+      const tm = appState.duty.filter(d => d.date === tmr);
+      const banner = document.getElementById("duty-banner");
+      if (!td.length && !tm.length) { banner.classList.add("hidden"); return; }
+      const names = arr => arr.map(d => (appState.people.find(p => p.id == d.pid) || {}).name || "—").join("، ");
+      let html = "";
+      if (td.length) html += `<div>⏰ مداومة اليوم (${today}): ${names(td)}</div>`;
+      if (tm.length) html += `<div>🔔 مداومة الغد (${tmr}): ${names(tm)}</div>`;
+      banner.innerHTML = html;
+      banner.classList.remove("hidden");
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      renderTab();
+    }
+
+    function changeDate(days) {
+      const d = new Date(selectedDate + "T00:00:00");
+      d.setDate(d.getDate() + days);
+      selectedDate = d.toISOString().slice(0, 10);
+      renderTab();
+    }
+
+    function toggleAttendance(pid, status) {
+      if (!isAdmin) return;
+      const cur = ((appState.att[selectedDate] || {})[String(pid)]);
+      const next = (cur === status) ? null : status;
+      db.ref(`appState/att/${selectedDate}/${pid}`).set(next);
+    }
+
+    function editNews() {
+      if (!isAdmin) return;
+      const txt = prompt("تعديل الشريط الإخباري:", appState.news);
+      if (txt !== null) db.ref("appState/news").set(txt.trim());
+    }
+
+    function renderTab() {
+      const box = document.getElementById("tab-content");
+      const sh = getShiftInfo(selectedDate, appState.shiftAnchor);
+      const dayAtt = appState.att[selectedDate] || {};
+
+      if (currentTab === "att") {
+        const avail = appState.people.filter(p => !statusForDate(p.id, selectedDate));
+        const pr = avail.filter(p => dayAtt[String(p.id)] === "P").length;
+        const ab = avail.filter(p => dayAtt[String(p.id)] === "A").length;
+        const lv = appState.people.length - avail.length;
+        const un = avail.length - pr - ab;
+
+        const list = appState.people.filter(p => {
+          const st = statusForDate(p.id, selectedDate);
+          const v = dayAtt[String(p.id)];
+          if (statFilter === "P") return !st && v === "P";
+          if (statFilter === "A") return !st && v === "A";
+          if (statFilter === "LV") return !!st;
+          if (statFilter === "UN") return !st && !v;
+          return !st;
+        });
+
+        box.innerHTML = `
+          <div class="glass-card">
+            <div class="between">
+              <span class="badge" style="font-size:13px;padding:6px 12px;">${sh.icon} ${sh.label}</span>
+              <div class="row">
+                <button class="btn btn-light btn-sm" onclick="changeDate(-1)">‹</button>
+                <input type="date" value="${selectedDate}" onchange="selectedDate=this.value;renderTab()" style="width:auto;padding:5px 10px;" />
+                <button class="btn btn-light btn-sm" onclick="changeDate(1)">›</button>
+              </div>
+            </div>
+            <div class="stats-grid">
+              <div class="stat-card ${statFilter==='P'?'selected':''}" style="background:var(--green-grad)" onclick="statFilter=statFilter==='P'?'all':'P';renderTab()"><div class="stat-num">${pr}</div><div class="stat-lbl">حاضر</div></div>
+              <div class="stat-card ${statFilter==='A'?'selected':''}" style="background:var(--red-grad)" onclick="statFilter=statFilter==='A'?'all':'A';renderTab()"><div class="stat-num">${ab}</div><div class="stat-lbl">غائب</div></div>
+              <div class="stat-card ${statFilter==='LV'?'selected':''}" style="background:var(--orange-grad)" onclick="statFilter=statFilter==='LV'?'all':'LV';renderTab()"><div class="stat-num">${lv}</div><div class="stat-lbl">عطلة/شهادة</div></div>
+              <div class="stat-card ${statFilter==='UN'?'selected':''}" style="background:var(--purple-grad)" onclick="statFilter=statFilter==='UN'?'all':'UN';renderTab()"><div class="stat-num">${un}</div><div class="stat-lbl">غير محدد</div></div>
+            </div>
+          </div>
+          <div class="glass-card" style="margin-top:12px;">
+            <div class="between"><h3 style="margin:0;">قائمة العناصر (${appState.people.length})</h3></div>
+            ${list.map(p => {
+              const asg = getAssign(p.id);
+              const st = statusForDate(p.id, selectedDate);
+              const v = dayAtt[String(p.id)];
+              const init = (p.name || "؟").trim().replace(/^ال/, "")[0] || "؟";
+              return `
+                <div class="person-row">
+                  <div class="row" style="flex:1;min-width:0;">
+                    <div class="avatar">${init}</div>
+                    <div>
+                      <div style="font-weight:800;font-size:15px;">${p.name}</div>
+                      <span class="badge">${asg.loc ? asg.loc + " · " + asg.sub : "غير معين"}</span>
+                    </div>
+                  </div>
+                  ${st ? `<span class="badge" style="background:#1d4ed8;color:#fff;padding:5px 12px;">${st==='sick'?'مرضية':st==='leave'?'عطلة':'رخصة'}</span>` : `
+                    <div class="row">
+                      <button class="pill ${v==='P'?'present':''}" onclick="toggleAttendance('${p.id}','P')">حاضر</button>
+                      <button class="pill ${v==='A'?'absent':''}" onclick="toggleAttendance('${p.id}','A')">غائب</button>
+                    </div>
+                  `}
+                </div>
+              `;
+            }).join("") || `<p style="color:#64748b;text-align:center;">لا توجد عناصر مطابقة للفلتر.</p>`}
+          </div>
+        `;
+      } else if (currentTab === "zones") {
+        box.innerHTML = ["T1", "T2", "T3"].map(code => {
+          const workers = appState.people.filter(p => !statusForDate(p.id, selectedDate) && getAssign(p.id).loc === code);
+          return `
+            <div class="glass-card" style="margin-bottom:12px;">
+              <div class="between"><h3 style="margin:0;">محطة ${code}</h3><span class="badge">${workers.length} عنصر</span></div>
+              ${(LOC_ZONES[code] || []).map(z => {
+                const wz = workers.filter(p => getAssign(p.id).sub === z);
+                return `
+                  <div class="zone-box ${wz.length ? '' : 'missing'}">
+                    <div class="between"><strong>📍 ${z}</strong><span style="font-size:12px;font-weight:800;color:${wz.length?'#15803d':'#b91c1c'}">${wz.length ? wz.length+' معيّن' : '⚠️ نقص تغطية'}</span></div>
+                    ${wz.length ? `<div class="row" style="margin-top:6px;">${wz.map(w => `<span class="badge">${w.name}</span>`).join("")}</div>` : ""}
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          `;
+        }).join("");
+      } else if (currentTab === "eds") {
+        const dayList = appState.edsDayDuty.slice().sort((a,b) => (b.date||"").localeCompare(a.date||""));
+        const nightList = appState.edsNightDuty.slice().sort((a,b) => (b.date||"").localeCompare(a.date||""));
+        const rowHtml = (d, lbl) => {
+          const name = (appState.people.find(p => p.id == d.pid) || {}).name || "—";
+          return `<div class="person-row"><div><div style="font-weight:800;">${name}</div><div style="font-size:12px;color:#0284c7;">${lbl} · ${d.date} ${d.note ? '· '+d.note : ''}</div></div></div>`;
+        };
+        box.innerHTML = `
+          <div class="glass-card"><h3 style="margin:0;">☀️ مناوبة EDS النهارية (16:00)</h3>${dayList.map(d => rowHtml(d, "☀️ نهار (16:00)")).join("") || "<p>لا توجد سجلات.</p>"}</div>
+          <div class="glass-card" style="margin-top:12px;"><h3 style="margin:0;">🌙 مناوبة EDS الليلية (21:00 - 09:00)</h3>${nightList.map(d => rowHtml(d, "🌙 ليل")).join("") || "<p>لا توجد سجلات.</p>"}</div>
+        `;
+      } else if (currentTab === "standing") {
+        const t1Active = appState.people.filter(p => !statusForDate(p.id, selectedDate) && getAssign(p.id).loc === "T1");
+        const isDay = sh.isWork && sh.label.includes("نهار");
+        if (!isDay || !t1Active.length) {
+          box.innerHTML = `<div class="glass-card" style="text-align:center;padding:28px;"><h3>🌙 ساعات الوقوف في T1 غير متاحة</h3><p style="color:#64748b;">تعمل فقط خلال الحصة النهارية (09:00 ← 21:00) بوجود عناصر في T1.</p></div>`;
+        } else {
+          const rows = Array.from({length: 12}, (_, i) => {
+            const h = 9 + i;
+            const w = t1Active[i % t1Active.length];
+            const slot = `${String(h).padStart(2,'0')}:00 ← ${String(h+1).padStart(2,'0')}:00`;
+            return `<div class="person-row"><span class="badge" style="font-size:13px;">🕒 ${slot}</span><strong>${w.name}</strong></div>`;
+          }).join("");
+          box.innerHTML = `<div class="glass-card"><h3 style="margin:0;">ساعات الوقوف · T1 (${selectedDate})</h3>${rows}</div>`;
+        }
+      } else if (currentTab === "duty") {
+        const list = appState.duty.slice().sort((a,b) => (b.date||"").localeCompare(a.date||""));
+        box.innerHTML = `<div class="glass-card"><h3 style="margin:0;">جدول المداومة (${list.length})</h3>${list.map(d => {
+          const name = (appState.people.find(p => p.id == d.pid) || {}).name || "—";
+          return `<div class="person-row"><div><strong>${name}</strong><div style="font-size:12px;color:#0284c7;">التاريخ: ${d.date} ${d.note ? '· '+d.note : ''}</div></div></div>`;
+        }).join("") || "<p>لا توجد مداومات مسجلة.</p>"}</div>`;
+      } else if (currentTab === "leaves") {
+        const all = [
+          ...appState.sick.map(r => ({...r, lbl: "شهادة مرضية", bg: "#dc2626"})),
+          ...appState.leave.map(r => ({...r, lbl: "عطلة سنوية", bg: "#16a34a"})),
+          ...appState.exc.map(r => ({...r, lbl: "رخصة إدارية", bg: "#2563eb"}))
+        ].sort((a,b) => (b.from||"").localeCompare(a.from||""));
+        box.innerHTML = `<div class="glass-card"><h3 style="margin:0;">جميع الرخص والعطل والشواهد (${all.length})</h3>${all.map(r => {
+          const name = (appState.people.find(p => p.id == r.pid) || {}).name || "—";
+          return `<div class="person-row"><div><strong>${name}</strong> <span class="badge" style="background:${r.bg};color:#fff;">${r.lbl}</span><div style="font-size:12px;color:#64748b;">${r.from} ← ${r.to} ${r.note ? '· '+r.note : ''}</div></div></div>`;
+        }).join("") || "<p>لا توجد سجلات.</p>"}</div>`;
+      }
+    }
+  </script>
+</body>
+</html>
